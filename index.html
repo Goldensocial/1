@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>رادار التزامات الذهب – ديمو صفر تكلفة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-omnivore@0.3.4/leaflet-omnivore.min.js"></script>
+  <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    body { background: #0b1220; color: #e5e7eb; }
+    .card { background: #0f172a; border: 1px solid #243b53; }
+    .badge { background:#1f2937; color:#a7f3d0; padding:2px 8px; border-radius:999px; font-size:12px; }
+    table td, table th { border-bottom: 1px solid #1f2937; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="p-6">
+    <div class="max-w-7xl mx-auto flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+      <h1 class="text-2xl md:text-3xl font-bold">رادار التزامات الذهب – ديمو مجاني</h1>
+      <div class="text-sm opacity-80">Static Demo • GitHub Pages Ready • 0$</div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-6 space-y-6">
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xl font-semibold">الخريطة</h2>
+          <span class="badge">KML + Leaflet</span>
+        </div>
+        <div id="map" class="rounded-xl" style="height: 420px;"></div>
+        <p class="text-sm mt-3 opacity-80">المصدر: KML محلي – استبدله بملفك لاحقًا.</p>
+      </div>
+
+      <div class="card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xl font-semibold">دليل الشركات</h2>
+          <span class="badge">CSV محلي</span>
+        </div>
+        <input id="search" placeholder="ابحث بالاسم/الفئة/الموقع…" class="w-full p-2 rounded-lg bg-slate-800 outline-none mb-3" />
+        <div class="overflow-auto max-h-[420px]">
+          <table class="w-full text-sm" id="companiesTable">
+            <thead class="sticky top-0 bg-slate-900">
+              <tr>
+                <th class="text-right p-2">الشركة</th>
+                <th class="text-right p-2">الفئة</th>
+                <th class="text-right p-2">الموقع</th>
+                <th class="text-right p-2">البريد</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="mt-3 flex gap-2">
+          <button id="downloadCSV" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 rounded-lg">تحميل CSV</button>
+          <button id="downloadKML" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 rounded-lg">تحميل KML</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xl font-semibold">محاكي مالي مبسّط</h2>
+          <span class="badge">Client‑side</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="text-sm">سعر الأونصة ($)
+            <input id="goldPrice" value="2300" class="w-full p-2 rounded bg-slate-800 outline-none" />
+          </label>
+          <label class="text-sm">إنتاج سنوي (أونصة)
+            <input id="oz" value="50000" class="w-full p-2 rounded bg-slate-800 outline-none" />
+          </label>
+          <label class="text-sm">نسبة الإتاوة (%)
+            <input id="royalty" value="5" class="w-full p-2 rounded bg-slate-800 outline-none" />
+          </label>
+          <label class="text-sm">تكاليف تشغيل سنوية ($)
+            <input id="opex" value="60000000" class="w-full p-2 rounded bg-slate-800 outline-none" />
+          </label>
+          <label class="text-sm">ضريبة الدخل (%)
+            <input id="tax" value="22.5" class="w-full p-2 rounded bg-slate-800 outline-none" />
+          </label>
+        </div>
+        <div class="mt-3 flex gap-2">
+          <button id="calc" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 rounded-lg">احسب</button>
+          <button id="exportPDF" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg">تصدير PDF</button>
+        </div>
+        <div id="financeOut" class="mt-3 text-sm"></div>
+      </div>
+
+      <div class="card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xl font-semibold">HSE Starter (نموذج PTW/JSA)</h2>
+          <span class="badge">HTML → PDF</span>
+        </div>
+        <form id="hseForm" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <label class="text-sm">اسم الموقع
+            <input name="site" class="w-full p-2 rounded bg-slate-800 outline-none" placeholder="مثال: السكري" />
+          </label>
+          <label class="text-sm">نوع العمل
+            <input name="work" class="w-full p-2 rounded bg-slate-800 outline-none" placeholder="حفر/صيانة/كهرباء…" />
+          </label>
+          <label class="text-sm">المسؤول
+            <input name="owner" class="w-full p-2 rounded bg-slate-800 outline-none" placeholder="اسم المسؤول" />
+          </label>
+          <label class="text-sm">التاريخ
+            <input name="date" type="date" class="w-full p-2 rounded bg-slate-800 outline-none" />
+          </label>
+          <label class="text-sm md:col-span-2">ملخص المخاطر
+            <textarea name="hazards" class="w-full p-2 rounded bg-slate-800 outline-none" rows="3" placeholder="ملخص سريع لأهم المخاطر وإجراءات التحكم"></textarea>
+          </label>
+        </form>
+        <div class="mt-3">
+          <button id="hsePDF" class="px-3 py-2 bg-teal-600 hover:bg-teal-700 rounded-lg">توليد نموذج PDF</button>
+        </div>
+        <p class="text-xs opacity-70 mt-2">هذا نموذج توضيحي فقط—عدّل البنود وفق لوائح شركتك.</p>
+      </div>
+    </section>
+
+    <footer class="py-6 text-center text-xs opacity-70">
+      © Demo – صفر تكلفة. أنشئ مستودع GitHub وارفع هذه الملفات، وفعّل GitHub Pages.
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

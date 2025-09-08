@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document>
+<Placemark><name>Sukari Gold Mine</name><Point><coordinates>34.71630,24.94697,0</coordinates></Point></Placemark>
+<Placemark><name>Um Rus</name><Point><coordinates>34.58333,25.46667,0</coordinates></Point></Placemark>
+<Placemark><name>Hamash</name><Point><coordinates>34.09444,24.68056,0</coordinates></Point></Placemark>
+</Document>
+</kml>
